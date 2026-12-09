@@ -44,19 +44,9 @@ function Shell() {
   const scopeDocs = state.documents.filter((d) => state.scope.includes(d.id));
 
   return (
-    <div className="relative flex h-dvh overflow-hidden bg-canvas p-0 md:p-4 lg:p-6">
-      {/* Brand glow behind the app frame, as in the design */}
+    <div className="relative flex h-dvh overflow-hidden bg-bg">
       <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 -left-40 size-[620px] rounded-full bg-brand-600/50 blur-[140px] dark:bg-brand-600/60"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 -top-40 size-[420px] rounded-full bg-brand-500/15 blur-[120px]"
-      />
-
-      <div
-        className="relative flex min-w-0 flex-1 overflow-hidden border-line-strong bg-bg md:rounded-[28px] md:border md:shadow-[0_30px_80px_-20px_rgb(0_0_0/0.35)]"
+        className="relative flex min-w-0 flex-1 overflow-hidden"
         onDragEnter={(e) => {
           if (!e.dataTransfer.types.includes("Files")) return;
           dragDepth.current += 1;

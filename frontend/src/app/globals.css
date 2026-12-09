@@ -98,7 +98,7 @@ body {
 }
 
 body {
-  background: var(--canvas);
+  background: var(--bg);
   color: var(--fg);
 }
 
