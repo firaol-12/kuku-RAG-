@@ -1,6 +1,6 @@
 export type ThemePreference = "light" | "dark" | "system";
 
-const STORAGE_KEY = "docask-theme";
+const STORAGE_KEY = "kutkut-theme";
 const DEFAULT_THEME: ThemePreference = "dark";
 
 /** Runs before hydration (inlined in <head>) so the page never flashes the wrong theme. */

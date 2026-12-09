@@ -4,11 +4,11 @@ import Image from "next/image";
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-/** DocAsk chicken mark in brand blue (transparent PNG). Size comes from the caller's className, e.g. "size-6". */
+/** Kutkut chicken mark in brand blue (transparent PNG). Size comes from the caller's className, e.g. "size-6". */
 export function Logo({ className }: { className?: string }) {
   return (
     <Image
-      src="/brand/docask-chicken.png"
+      src="/brand/kutkut-chicken.png"
       alt=""
       aria-hidden
       width={64}

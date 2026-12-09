@@ -126,7 +126,7 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-function useDocAskStore() {
+function useKutkutStore() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const abortRef = useRef<AbortController | null>(null);
   const stateRef = useRef(state);
@@ -264,16 +264,16 @@ function useDocAskStore() {
   };
 }
 
-type Store = ReturnType<typeof useDocAskStore>;
+type Store = ReturnType<typeof useKutkutStore>;
 const StoreContext = createContext<Store | null>(null);
 
-export function DocAskProvider({ children }: { children: ReactNode }) {
-  const store = useDocAskStore();
+export function KutkutProvider({ children }: { children: ReactNode }) {
+  const store = useKutkutStore();
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
-export function useDocAsk() {
+export function useKutkut() {
   const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error("useDocAsk must be used inside <DocAskProvider>");
+  if (!ctx) throw new Error("useKutkut must be used inside <KutkutProvider>");
   return ctx;
 }

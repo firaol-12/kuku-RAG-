@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { Fredoka, Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import { sidebarInitScript } from "@/lib/sidebar-init";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -9,6 +9,13 @@ const inter = Inter({
   subsets: ["latin", "latin-ext"],
 });
 
+// Rounded display face for the "kutkut" wordmark
+const brand = Fredoka({
+  variable: "--font-fredoka",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+});
+
 const ethiopic = Noto_Sans_Ethiopic({
   variable: "--font-ethiopic",
   subsets: ["ethiopic"],
@@ -16,7 +23,7 @@ const ethiopic = Noto_Sans_Ethiopic({
 });
 
 export const metadata: Metadata = {
-  title: "DocAsk · Ask your documents anything",
+  title: "Kutkut · Ask your documents anything",
   description:
     "Upload a document and ask questions in Afaan Oromoo, Amharic, Tigrinya or English. Get answers with the source passages shown.",
 };
@@ -32,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${ethiopic.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${ethiopic.variable} ${brand.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

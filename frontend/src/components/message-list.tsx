@@ -4,7 +4,7 @@ import { AlertCircle, Check, Copy, FileText, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES } from "@/lib/i18n";
-import { useDocAsk } from "@/lib/store";
+import { useKutkut } from "@/lib/store";
 import type { Message } from "@/lib/types";
 import { cn, truncate } from "@/lib/utils";
 import { AnswerText } from "./answer-text";
@@ -50,7 +50,7 @@ function UserMessage({ message }: { message: Message }) {
 }
 
 function AssistantMessage({ message, question }: { message: Message; question?: string }) {
-  const { state, dispatch, sendQuestion } = useDocAsk();
+  const { state, dispatch, sendQuestion } = useKutkut();
   const [copied, setCopied] = useState(false);
   const sources = message.sources ?? [];
   const isOpen = state.openSources?.messageId === message.id;
@@ -59,15 +59,16 @@ function AssistantMessage({ message, question }: { message: Message; question?: 
   // While the question is processed, show only the animated chicken; it's replaced by the answer.
   if (message.status === "thinking") {
     return (
-      <div role="status" aria-label="DocAsk is thinking" className="animate-fade-in">
+      <div role="status" aria-label="Kutkut is thinking" className="animate-fade-in">
         <Image
           src="/brand/chicken-thinking.webp"
           alt=""
-          width={64}
-          height={64}
+          width={36}
+          height={36}
           unoptimized
           priority
-          className="pointer-events-none -my-2 -ml-2 size-16 select-none drop-shadow-[0_6px_12px_rgb(69_88_255/0.3)]"
+          // Cropped tight to the chicken; 36px sits just above the 28px logo
+          className="pointer-events-none size-9 select-none drop-shadow-[0_4px_8px_rgb(69_88_255/0.3)]"
         />
       </div>
     );
@@ -77,7 +78,7 @@ function AssistantMessage({ message, question }: { message: Message; question?: 
     <div className="flex animate-fade-up gap-3.5">
       <Logo className="mt-0.5 size-7" />
       <div className="min-w-0 flex-1">
-        <p className="mb-1.5 text-sm font-semibold">DocAsk</p>
+        <p className="mb-1.5 font-brand text-[15px] font-semibold">kutkut</p>
 
         {message.content && (
           <div lang={message.language}>

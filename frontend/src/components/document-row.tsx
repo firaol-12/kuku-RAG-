@@ -1,12 +1,12 @@
 "use client";
 
 import { AlertCircle, Check, FileText, Loader2, X } from "lucide-react";
-import { useDocAsk } from "@/lib/store";
+import { useKutkut } from "@/lib/store";
 import type { DocumentFile } from "@/lib/types";
 import { cn, fileExtension, formatBytes } from "@/lib/utils";
 
 export function DocumentRow({ doc, detailed }: { doc: DocumentFile; detailed?: boolean }) {
-  const { state, dispatch } = useDocAsk();
+  const { state, dispatch } = useKutkut();
   const selected = state.scope.includes(doc.id);
   const ready = doc.status === "ready";
 

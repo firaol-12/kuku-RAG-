@@ -16,7 +16,7 @@ import {
 import { useRef, useState, type ReactNode } from "react";
 import { ACCEPTED_TYPES } from "@/lib/api";
 import { setSidebarOpen, toggleSidebar, useSidebarOpen } from "@/lib/sidebar-pref";
-import { useDocAsk } from "@/lib/store";
+import { useKutkut } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { DocumentRow } from "./document-row";
 import { ThemeToggle } from "./theme-toggle";
@@ -38,7 +38,7 @@ interface SidebarProps {
  * `collapsed:` variant (driven by <html data-sidebar>) handles the visuals.
  */
 export function Sidebar({ onClose, className }: SidebarProps) {
-  const { state, dispatch, uploadFiles, questionsLeft, dailyLimit } = useDocAsk();
+  const { state, dispatch, uploadFiles, questionsLeft, dailyLimit } = useKutkut();
   const sidebarOpen = useSidebarOpen();
   const fileRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -91,7 +91,7 @@ export function Sidebar({ onClose, className }: SidebarProps) {
         </button>
         <span className="flex min-w-0 items-center gap-2 collapsed:hidden">
           <Logo className="size-7" />
-          <span className="truncate text-lg font-semibold tracking-tight">DocAsk</span>
+          <span className="truncate font-brand text-[22px] font-semibold leading-none tracking-tight">kutkut</span>
         </span>
       </div>
 

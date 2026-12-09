@@ -1,4 +1,4 @@
-export const SIDEBAR_STORAGE_KEY = "docask-sidebar";
+export const SIDEBAR_STORAGE_KEY = "kutkut-sidebar";
 
 /**
  * Runs before hydration (inlined in <head> by layout.tsx). Sets <html data-sidebar="open|closed">

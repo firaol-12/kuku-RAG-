@@ -7,7 +7,7 @@
    The mobile drawer sets data-sidebar="open" on its wrapper so it always shows labels. */
 @custom-variant collapsed (&:where([data-sidebar="closed"] *):not(:where([data-sidebar="open"] *)));
 
-/* Brand palette. 500 is the DocAsk brand blue from the design. */
+/* Brand palette. 500 is the Kutkut brand blue from the design. */
 @theme {
   --color-brand-50: #eef0ff;
   --color-brand-100: #e0e4ff;
@@ -94,6 +94,8 @@
 
   /* Inter for Latin script (English, Afaan Oromoo), Noto Sans Ethiopic for Amharic and Tigrinya */
   --font-sans: var(--font-inter), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
+  /* Wordmark only: `font-brand` */
+  --font-brand: var(--font-fredoka), ui-rounded, var(--font-inter), sans-serif;
 }
 
 html,

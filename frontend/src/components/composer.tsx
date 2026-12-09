@@ -4,7 +4,7 @@ import { ArrowRight, Check, ChevronDown, Globe, Library, Paperclip, Square } fro
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { ACCEPTED_TYPES } from "@/lib/api";
 import { LANGUAGES, LANGUAGE_ORDER } from "@/lib/i18n";
-import { useDocAsk } from "@/lib/store";
+import { useKutkut } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Popover } from "./popover";
 import { Chip } from "./ui";
@@ -15,7 +15,7 @@ export interface ComposerHandle {
 }
 
 export const Composer = forwardRef<ComposerHandle, { compact?: boolean }>(function Composer({ compact }, ref) {
-  const { state, dispatch, sendQuestion, stop, isAnswering, uploadFiles, questionsLeft } = useDocAsk();
+  const { state, dispatch, sendQuestion, stop, isAnswering, uploadFiles, questionsLeft } = useKutkut();
   const [text, setText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
