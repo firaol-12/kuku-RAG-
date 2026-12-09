@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, FileText, Info, Menu, UploadCloud, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, Info, PanelLeftClose, PanelLeftOpen, UploadCloud, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toggleSidebar, useSidebarOpen } from "@/lib/sidebar-pref";
 import { DocAskProvider, useDocAsk } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
@@ -26,15 +27,22 @@ export function AppShell() {
 function Shell() {
   const { state, dispatch, activeChat, uploadFiles } = useDocAsk();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const sidebarOpen = useSidebarOpen();
   const [dragging, setDragging] = useState(false);
   const dragDepth = useRef(0);
 
-  // Ctrl/Cmd + K starts a new chat
+  // Ctrl/Cmd + K starts a new chat, Ctrl/Cmd + B shows or hides the sidebar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === "k") {
         e.preventDefault();
         dispatch({ type: "chat/new" });
+      } else if (key === "b") {
+        e.preventDefault();
+        if (window.matchMedia("(min-width: 64rem)").matches) toggleSidebar();
+        else setDrawerOpen((o) => !o);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -65,7 +73,17 @@ function Shell() {
         }}
       >
         <IconRail />
-        <Sidebar className="hidden lg:flex" />
+        {/* Desktop sidebar: collapses to zero width; `inert` keeps hidden controls out of tab order */}
+        <div
+          id="sidebar"
+          inert={!sidebarOpen}
+          className={cn(
+            "hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] lg:block",
+            sidebarOpen ? "w-[260px]" : "w-0",
+          )}
+        >
+          <Sidebar className="flex h-full" />
+        </div>
 
         {/* Mobile / tablet drawer */}
         {drawerOpen && (
@@ -91,7 +109,20 @@ function Shell() {
 
           <header className="relative z-10 flex items-center gap-3 border-b border-line px-4 py-3 sm:px-6 sm:py-3.5">
             <IconButton label="Open menu" className="lg:hidden" onClick={() => setDrawerOpen(true)}>
-              <Menu className="size-5" />
+              <PanelLeftOpen className="size-[18px]" strokeWidth={1.75} />
+            </IconButton>
+            <IconButton
+              label={`${sidebarOpen ? "Hide" : "Show"} sidebar (Ctrl+B)`}
+              aria-controls="sidebar"
+              aria-expanded={sidebarOpen}
+              className="hidden lg:grid"
+              onClick={toggleSidebar}
+            >
+              {sidebarOpen ? (
+                <PanelLeftClose className="size-[18px]" strokeWidth={1.75} />
+              ) : (
+                <PanelLeftOpen className="size-[18px]" strokeWidth={1.75} />
+              )}
             </IconButton>
             <div className="min-w-0 flex-1">
               {activeChat ? (

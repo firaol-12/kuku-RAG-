@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, FileText, LayoutGrid, MessageSquare, Settings } from "lucide-react";
+import { setSidebarOpen } from "@/lib/sidebar-pref";
 import { useDocAsk } from "@/lib/store";
 import type { SidebarView } from "@/lib/types";
 import { IconButton, Logo } from "./ui";
@@ -31,7 +32,10 @@ export function IconRail() {
             if (view === "home") {
               dispatch({ type: "chat/new" });
               dispatch({ type: "sidebar/view", view: "chats" });
-            } else dispatch({ type: "sidebar/view", view });
+            } else {
+              dispatch({ type: "sidebar/view", view });
+              setSidebarOpen(true);
+            }
           }}
         >
           <Icon className="size-[18px]" strokeWidth={1.75} />
