@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand palette. 500 is the DocAsk brand blue from the design. */
+@theme {
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e4ff;
+  --color-brand-200: #c7cdff;
+  --color-brand-300: #a5aeff;
+  --color-brand-400: #8796ff;
+  --color-brand-500: #4558ff;
+  --color-brand-600: #3646ea;
+  --color-brand-700: #2c38c6;
+  --color-brand-800: #252f9f;
+  --color-brand-900: #1f2777;
+  --color-brand-950: #121649;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-slide-in-right: slide-in-right 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-slide-in-left: slide-in-left 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-blink: blink 1s step-end infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-in-right {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in-left {
+    from { opacity: 0; transform: translateX(-24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+}
+
+/* Semantic surface tokens. Light theme by default, dark under .dark */
+:root {
+  --bg: #f5f6fb;
+  --canvas: #e9ecf6;
+  --surface: #ffffff;
+  --surface-2: #f2f4fa;
+  --elevated: #ffffff;
+  --line: #e3e6f0;
+  --line-strong: #cfd4e3;
+  --fg: #0b0d1a;
+  --muted: #5a6078;
+  --subtle: #8a90a8;
+}
+
+.dark {
+  --bg: #05060d;
+  --canvas: #000000;
+  --surface: #0a0c17;
+  --surface-2: #10131f;
+  --elevated: #141827;
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.13);
+  --fg: #f3f4fa;
+  --muted: #9aa0b8;
+  --subtle: #6b7190;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+
+  /* Inter for Latin script (English, Afaan Oromoo), Noto Sans Ethiopic for Amharic and Tigrinya */
+  --font-sans: var(--font-inter), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--fg);
+}
+
+::selection {
+  background: rgb(69 88 255 / 0.35);
+}
+
+/* Thin, theme-aware scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
