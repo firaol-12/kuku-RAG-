@@ -54,8 +54,6 @@ export interface Chat {
   messages: Message[];
 }
 
-export type SidebarView = "chats" | "documents" | "history";
-
 export interface Notice {
   id: string;
   tone: "info" | "success" | "error";

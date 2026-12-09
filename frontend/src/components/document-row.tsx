@@ -22,9 +22,9 @@ export function DocumentRow({ doc, detailed }: { doc: DocumentFile; detailed?: b
   return (
     <div
       className={cn(
-        "group relative flex items-center gap-2.5 rounded-xl px-2 py-2 text-sm transition-colors",
+        "group relative flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors",
         selected
-          ? "bg-brand-500/10 text-fg ring-1 ring-brand-500/25 dark:bg-brand-500/[0.14]"
+          ? "bg-brand-500/10 text-fg dark:bg-brand-500/[0.14]"
           : "text-fg/80 hover:bg-surface-2 dark:hover:bg-white/[0.04]",
       )}
     >
@@ -34,12 +34,12 @@ export function DocumentRow({ doc, detailed }: { doc: DocumentFile; detailed?: b
         aria-checked={selected}
         disabled={doc.status === "error"}
         onClick={() => dispatch({ type: "scope/toggle", id: doc.id })}
-        className="absolute inset-0 rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500"
+        className="absolute inset-0 rounded-lg focus-visible:outline-2 focus-visible:outline-brand-500"
         aria-label={`${selected ? "Exclude" : "Include"} ${doc.name} in search`}
       />
       <span
         className={cn(
-          "relative grid size-8 shrink-0 place-items-center rounded-lg text-[10px] font-bold uppercase",
+          "relative grid size-6 shrink-0 place-items-center rounded-md text-[9px] font-bold uppercase",
           doc.status === "error"
             ? "bg-red-500/10 text-red-500"
             : selected
@@ -48,15 +48,15 @@ export function DocumentRow({ doc, detailed }: { doc: DocumentFile; detailed?: b
         )}
       >
         {doc.status === "uploading" || doc.status === "processing" ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 className="size-3.5 animate-spin" />
         ) : doc.status === "error" ? (
-          <AlertCircle className="size-4" />
+          <AlertCircle className="size-3.5" />
         ) : selected ? (
-          <Check className="size-4" strokeWidth={2.5} />
+          <Check className="size-3.5" strokeWidth={2.5} />
         ) : detailed ? (
           fileExtension(doc.name) || <FileText className="size-4" />
         ) : (
-          <FileText className="size-4" strokeWidth={1.75} />
+          <FileText className="size-3.5" strokeWidth={1.75} />
         )}
       </span>
       <span className="pointer-events-none relative min-w-0 flex-1">
@@ -75,7 +75,7 @@ export function DocumentRow({ doc, detailed }: { doc: DocumentFile; detailed?: b
           </span>
         )}
       </span>
-      {(detailed || doc.status === "error") && (
+      {doc.status !== "uploading" && doc.status !== "processing" && (
         <button
           type="button"
           onClick={() => dispatch({ type: "doc/remove", id: doc.id })}

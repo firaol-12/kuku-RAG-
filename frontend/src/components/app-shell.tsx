@@ -1,20 +1,17 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, FileText, Info, PanelLeftClose, PanelLeftOpen, UploadCloud, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, Info, PanelLeftOpen, UploadCloud, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { toggleSidebar, useSidebarOpen } from "@/lib/sidebar-pref";
+import { toggleSidebar } from "@/lib/sidebar-pref";
 import { DocAskProvider, useDocAsk } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
-import { IconRail } from "./icon-rail";
 import { MessageList } from "./message-list";
-import { Sidebar } from "./sidebar";
+import { Sidebar, USER_NAME } from "./sidebar";
 import { SourcesPanel } from "./sources-panel";
-import { ThemeToggle } from "./theme-toggle";
 import { IconButton } from "./ui";
 
-const USER_NAME = "Firaol";
 
 export function AppShell() {
   return (
@@ -27,7 +24,6 @@ export function AppShell() {
 function Shell() {
   const { state, dispatch, activeChat, uploadFiles } = useDocAsk();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const sidebarOpen = useSidebarOpen();
   const [dragging, setDragging] = useState(false);
   const dragDepth = useRef(0);
 
@@ -41,7 +37,7 @@ function Shell() {
         dispatch({ type: "chat/new" });
       } else if (key === "b") {
         e.preventDefault();
-        if (window.matchMedia("(min-width: 64rem)").matches) toggleSidebar();
+        if (window.matchMedia("(min-width: 48rem)").matches) toggleSidebar();
         else setDrawerOpen((o) => !o);
       }
     };
@@ -72,22 +68,12 @@ function Shell() {
           if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
         }}
       >
-        <IconRail />
-        {/* Desktop sidebar: collapses to zero width; `inert` keeps hidden controls out of tab order */}
-        <div
-          id="sidebar"
-          inert={!sidebarOpen}
-          className={cn(
-            "hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] lg:block",
-            sidebarOpen ? "w-[260px]" : "w-0",
-          )}
-        >
-          <Sidebar className="flex h-full" />
-        </div>
+        {/* Desktop sidebar: full panel, or icon-only rail when collapsed */}
+        <Sidebar className="hidden md:flex" />
 
-        {/* Mobile / tablet drawer */}
+        {/* Mobile drawer */}
         {drawerOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 z-50 flex md:hidden" data-sidebar="open">
             <button
               type="button"
               aria-label="Close menu"
@@ -95,7 +81,7 @@ function Shell() {
               className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-sm"
             />
             <div className="relative flex animate-slide-in-left bg-bg shadow-2xl">
-              <Sidebar onNavigate={() => setDrawerOpen(false)} className="flex" />
+              <Sidebar onClose={() => setDrawerOpen(false)} />
             </div>
           </div>
         )}
@@ -107,22 +93,10 @@ function Shell() {
             className="pointer-events-none absolute left-1/2 top-0 h-72 w-[70%] -translate-x-1/2 rounded-full bg-brand-500/10 blur-3xl dark:bg-brand-500/[0.14]"
           />
 
-          <header className="relative z-10 flex items-center gap-3 border-b border-line px-4 py-3 sm:px-6 sm:py-3.5">
-            <IconButton label="Open menu" className="lg:hidden" onClick={() => setDrawerOpen(true)}>
+          {/* Frosted-glass top bar: translucent white with blur, so the brand glow shows through */}
+          <header className="relative z-10 flex h-14 shrink-0 items-center gap-3 border-b border-white/70 bg-white/55 px-4 shadow-[0_1px_0_rgb(15_20_60/0.04)] backdrop-blur-xl backdrop-saturate-150 sm:px-6 dark:border-white/[0.08] dark:bg-white/[0.04] dark:shadow-none">
+            <IconButton label="Open menu" className="md:hidden" onClick={() => setDrawerOpen(true)}>
               <PanelLeftOpen className="size-[18px]" strokeWidth={1.75} />
-            </IconButton>
-            <IconButton
-              label={`${sidebarOpen ? "Hide" : "Show"} sidebar (Ctrl+B)`}
-              aria-controls="sidebar"
-              aria-expanded={sidebarOpen}
-              className="hidden lg:grid"
-              onClick={toggleSidebar}
-            >
-              {sidebarOpen ? (
-                <PanelLeftClose className="size-[18px]" strokeWidth={1.75} />
-              ) : (
-                <PanelLeftOpen className="size-[18px]" strokeWidth={1.75} />
-              )}
             </IconButton>
             <div className="min-w-0 flex-1">
               {activeChat ? (
@@ -134,26 +108,9 @@ function Shell() {
                   </p>
                 </>
               ) : (
-                <>
-                  <h1 className="truncate text-[15px] font-semibold">Welcome back, {USER_NAME}</h1>
-                  <p className="hidden truncate text-xs text-muted sm:block">
-                    Ask questions about your documents and get cited answers.
-                  </p>
-                </>
+                <h1 className="truncate text-[15px] font-semibold">Welcome back, {USER_NAME}</h1>
               )}
             </div>
-            <div className="md:hidden">
-              <ThemeToggle />
-            </div>
-            <button
-              type="button"
-              className="flex items-center gap-2 rounded-xl border border-line-strong bg-surface py-1.5 pl-1.5 pr-3 text-sm font-medium transition hover:border-brand-500/40 dark:bg-white/[0.03]"
-            >
-              <span className="grid size-7 place-items-center rounded-full bg-brand-500 text-xs font-bold text-white">
-                {USER_NAME[0]}
-              </span>
-              <span className="hidden sm:inline">{USER_NAME}</span>
-            </button>
           </header>
 
           <div className="relative flex min-h-0 flex-1">

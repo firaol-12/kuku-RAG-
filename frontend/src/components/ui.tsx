@@ -1,18 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
+/** DocAsk chicken mark in brand blue (transparent PNG). Size comes from the caller's className, e.g. "size-6". */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span
+    <Image
+      src="/brand/docask-chicken.png"
+      alt=""
       aria-hidden
-      className={cn(
-        "relative grid size-9 shrink-0 place-items-center rounded-full bg-brand-500",
-        "shadow-[0_0_24px_-2px_rgb(69_88_255/0.7),inset_0_1px_0_rgb(255_255_255/0.35)]",
-        "bg-[radial-gradient(circle_at_30%_25%,#8796ff,#4558ff_55%,#2c38c6)]",
-        className,
-      )}
+      width={64}
+      height={64}
+      draggable={false}
+      className={cn("shrink-0 select-none object-contain", className)}
     />
   );
 }

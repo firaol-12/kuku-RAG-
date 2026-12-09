@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, Check, Copy, FileText, RotateCcw } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES } from "@/lib/i18n";
 import { useDocAsk } from "@/lib/store";
@@ -55,35 +56,28 @@ function AssistantMessage({ message, question }: { message: Message; question?: 
   const isOpen = state.openSources?.messageId === message.id;
   const openSource = (sourceId?: string) => dispatch({ type: "sources/open", messageId: message.id, sourceId });
 
+  // While the question is processed, show only the animated chicken; it's replaced by the answer.
+  if (message.status === "thinking") {
+    return (
+      <div role="status" aria-label="DocAsk is thinking" className="animate-fade-in">
+        <Image
+          src="/brand/chicken-thinking.webp"
+          alt=""
+          width={64}
+          height={64}
+          unoptimized
+          priority
+          className="pointer-events-none -my-2 -ml-2 size-16 select-none drop-shadow-[0_6px_12px_rgb(69_88_255/0.3)]"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex animate-fade-up gap-3.5">
       <Logo className="mt-0.5 size-7" />
       <div className="min-w-0 flex-1">
         <p className="mb-1.5 text-sm font-semibold">DocAsk</p>
-
-        {message.status === "thinking" && (
-          <div className="space-y-2.5" aria-live="polite">
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <span className="flex gap-1">
-                {[0, 1, 2].map((d) => (
-                  <span
-                    key={d}
-                    className="size-1.5 animate-bounce rounded-full bg-brand-500"
-                    style={{ animationDelay: `${d * 120}ms` }}
-                  />
-                ))}
-              </span>
-              Searching your documents…
-            </p>
-            {[92, 78, 60].map((w) => (
-              <div
-                key={w}
-                className="h-3 animate-shimmer rounded-full bg-[linear-gradient(90deg,var(--line)_0%,var(--line-strong)_50%,var(--line)_100%)] bg-[length:200%_100%]"
-                style={{ width: `${w}%` }}
-              />
-            ))}
-          </div>
-        )}
 
         {message.content && (
           <div lang={message.language}>
@@ -114,7 +108,7 @@ function AssistantMessage({ message, question }: { message: Message; question?: 
           </div>
         )}
 
-        {sources.length > 0 && message.status !== "thinking" && (
+        {sources.length > 0 && (
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-subtle">

@@ -3,6 +3,10 @@
 /* Class-based dark mode: <html class="dark"> */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Collapsed (icon-only) sidebar: <html data-sidebar="closed">.
+   The mobile drawer sets data-sidebar="open" on its wrapper so it always shows labels. */
+@custom-variant collapsed (&:where([data-sidebar="closed"] *):not(:where([data-sidebar="open"] *)));
+
 /* Brand palette. 500 is the DocAsk brand blue from the design. */
 @theme {
   --color-brand-50: #eef0ff;

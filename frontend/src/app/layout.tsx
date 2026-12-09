@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { sidebarInitScript } from "@/lib/sidebar-init";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -35,7 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + sidebarInitScript }} />
+        {/* Thinking animation: fetch early so it appears instantly on the first question */}
+        <link rel="preload" as="image" href="/brand/chicken-thinking.webp" type="image/webp" />
       </head>
       <body className="h-full font-sans">{children}</body>
     </html>

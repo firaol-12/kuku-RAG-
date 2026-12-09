@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { SIDEBAR_STORAGE_KEY as STORAGE_KEY } from "./sidebar-init";
 
-const STORAGE_KEY = "docask-sidebar";
 const listeners = new Set<() => void>();
 
 function read(): boolean {
@@ -14,6 +14,7 @@ function read(): boolean {
 }
 
 export function setSidebarOpen(open: boolean) {
+  document.documentElement.dataset.sidebar = open ? "open" : "closed";
   try {
     localStorage.setItem(STORAGE_KEY, open ? "open" : "closed");
   } catch {
@@ -23,7 +24,7 @@ export function setSidebarOpen(open: boolean) {
 }
 
 export function toggleSidebar() {
-  setSidebarOpen(!read());
+  setSidebarOpen(document.documentElement.dataset.sidebar === "closed");
 }
 
 /** Whether the desktop sidebar is expanded. Remembered across reloads. */

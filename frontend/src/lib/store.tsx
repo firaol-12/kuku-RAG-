@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import * as api from "./api";
 import { SAMPLE_CHATS, SAMPLE_DOCUMENTS } from "./mock-data";
-import type { Chat, DocumentFile, LanguageCode, Message, Notice, SidebarView, SourcePassage } from "./types";
+import type { Chat, DocumentFile, LanguageCode, Message, Notice, SourcePassage } from "./types";
 import { truncate, uid } from "./utils";
 
 const DAILY_LIMIT = 20;
@@ -16,7 +16,6 @@ interface State {
   scope: string[];
   language: LanguageCode;
   questionsUsed: number;
-  sidebarView: SidebarView;
   /** Source panel: which assistant message, and which passage to focus */
   openSources: { messageId: string; sourceId?: string } | null;
   notices: Notice[];
@@ -36,7 +35,6 @@ type Action =
   | { type: "msg/update"; chatId: string; id: string; patch: Partial<Message> }
   | { type: "language/set"; language: LanguageCode }
   | { type: "quota/use" }
-  | { type: "sidebar/view"; view: SidebarView }
   | { type: "sources/open"; messageId: string; sourceId?: string }
   | { type: "sources/close" }
   | { type: "notice/push"; notice: Notice }
@@ -49,7 +47,6 @@ const initialState: State = {
   scope: [SAMPLE_DOCUMENTS[0].id],
   language: "om",
   questionsUsed: 8,
-  sidebarView: "chats",
   openSources: null,
   notices: [],
 };
@@ -118,8 +115,6 @@ function reducer(state: State, action: Action): State {
       return { ...state, language: action.language };
     case "quota/use":
       return { ...state, questionsUsed: Math.min(DAILY_LIMIT, state.questionsUsed + 1) };
-    case "sidebar/view":
-      return { ...state, sidebarView: action.view };
     case "sources/open":
       return { ...state, openSources: { messageId: action.messageId, sourceId: action.sourceId } };
     case "sources/close":
