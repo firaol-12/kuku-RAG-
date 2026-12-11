@@ -7,7 +7,7 @@
    The mobile drawer sets data-sidebar="open" on its wrapper so it always shows labels. */
 @custom-variant collapsed (&:where([data-sidebar="closed"] *):not(:where([data-sidebar="open"] *)));
 
-/* Brand palette. 500 is the Kutkut brand blue from the design. */
+/* Brand palette. 500 is the Kuku brand blue from the design. */
 @theme {
   --color-brand-50: #eef0ff;
   --color-brand-100: #e0e4ff;

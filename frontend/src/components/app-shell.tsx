@@ -3,7 +3,7 @@
 import { AlertCircle, CheckCircle2, FileText, Info, PanelLeftOpen, UploadCloud, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toggleSidebar } from "@/lib/sidebar-pref";
-import { KutkutProvider, useKutkut } from "@/lib/store";
+import { KukuProvider, useKuku } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
@@ -15,14 +15,14 @@ import { IconButton } from "./ui";
 
 export function AppShell() {
   return (
-    <KutkutProvider>
+    <KukuProvider>
       <Shell />
-    </KutkutProvider>
+    </KukuProvider>
   );
 }
 
 function Shell() {
-  const { state, dispatch, activeChat, uploadFiles } = useKutkut();
+  const { state, dispatch, activeChat, uploadFiles } = useKuku();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dragDepth = useRef(0);
@@ -158,7 +158,7 @@ function Shell() {
 }
 
 function Toasts() {
-  const { state, dispatch } = useKutkut();
+  const { state, dispatch } = useKuku();
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2">
       {state.notices.map((n) => {

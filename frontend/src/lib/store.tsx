@@ -126,7 +126,7 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-function useKutkutStore() {
+function useKukuStore() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const abortRef = useRef<AbortController | null>(null);
   const stateRef = useRef(state);
@@ -264,16 +264,16 @@ function useKutkutStore() {
   };
 }
 
-type Store = ReturnType<typeof useKutkutStore>;
+type Store = ReturnType<typeof useKukuStore>;
 const StoreContext = createContext<Store | null>(null);
 
-export function KutkutProvider({ children }: { children: ReactNode }) {
-  const store = useKutkutStore();
+export function KukuProvider({ children }: { children: ReactNode }) {
+  const store = useKukuStore();
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 
-export function useKutkut() {
+export function useKuku() {
   const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error("useKutkut must be used inside <KutkutProvider>");
+  if (!ctx) throw new Error("useKuku must be used inside <KukuProvider>");
   return ctx;
 }

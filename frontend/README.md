@@ -1,4 +1,4 @@
-# Kutkut frontend
+# Kuku frontend
 
 Next.js 16 (App Router) + Tailwind CSS v4 + TypeScript UI for a multilingual RAG app.
 Users upload documents, ask questions in Afaan Oromoo, Amharic, Tigrinya or English,

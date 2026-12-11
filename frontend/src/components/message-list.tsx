@@ -4,7 +4,7 @@ import { AlertCircle, Check, Copy, FileText, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES } from "@/lib/i18n";
-import { useKutkut } from "@/lib/store";
+import { useKuku } from "@/lib/store";
 import type { Message } from "@/lib/types";
 import { cn, truncate } from "@/lib/utils";
 import { AnswerText } from "./answer-text";
@@ -50,7 +50,7 @@ function UserMessage({ message }: { message: Message }) {
 }
 
 function AssistantMessage({ message, question }: { message: Message; question?: string }) {
-  const { state, dispatch, sendQuestion } = useKutkut();
+  const { state, dispatch, sendQuestion } = useKuku();
   const [copied, setCopied] = useState(false);
   const sources = message.sources ?? [];
   const isOpen = state.openSources?.messageId === message.id;
@@ -59,7 +59,7 @@ function AssistantMessage({ message, question }: { message: Message; question?: 
   // While the question is processed, show only the animated chicken; it's replaced by the answer.
   if (message.status === "thinking") {
     return (
-      <div role="status" aria-label="Kutkut is thinking" className="animate-fade-in">
+      <div role="status" aria-label="Kuku is thinking" className="animate-fade-in">
         <Image
           src="/brand/chicken-thinking.webp"
           alt=""
@@ -78,7 +78,7 @@ function AssistantMessage({ message, question }: { message: Message; question?: 
     <div className="flex animate-fade-up gap-3.5">
       <Logo className="mt-0.5 size-7" />
       <div className="min-w-0 flex-1">
-        <p className="mb-1.5 font-brand text-[15px] font-semibold">kutkut</p>
+        <p className="mb-1.5 font-brand text-[15px] font-semibold">kuku</p>
 
         {message.content && (
           <div lang={message.language}>

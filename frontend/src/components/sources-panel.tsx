@@ -2,7 +2,7 @@
 
 import { FileText, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { useKutkut } from "@/lib/store";
+import { useKuku } from "@/lib/store";
 import type { SourcePassage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./ui";
@@ -21,7 +21,7 @@ function Highlighted({ passage }: { passage: SourcePassage }) {
 }
 
 export function SourcesPanel() {
-  const { state, dispatch, activeChat } = useKutkut();
+  const { state, dispatch, activeChat } = useKuku();
   const open = state.openSources;
   const message = activeChat?.messages.find((m) => m.id === open?.messageId);
   const sources = message?.sources ?? [];

@@ -7,28 +7,28 @@ export const LANGUAGES: Record<LanguageCode, Language> = {
     label: "English",
     nativeLabel: "English",
     placeholder: "Ask anything about your documents…",
-    greeting: "Hello, I am Kutkut, your document assistant",
+    greeting: "Hello, I am Kuku, your document assistant",
   },
   om: {
     code: "om",
     label: "Afaan Oromoo",
     nativeLabel: "Afaan Oromoo",
     placeholder: "Waa'ee galmee keessanii waan barbaaddan gaafadhaa…",
-    greeting: "Akkam, ani Kutkut, gargaaraa galmee keessaniiti",
+    greeting: "Akkam, ani Kuku, gargaaraa galmee keessaniiti",
   },
   am: {
     code: "am",
     label: "Amharic",
     nativeLabel: "አማርኛ",
     placeholder: "ስለ ሰነዶችዎ ማንኛውንም ነገር ይጠይቁ…",
-    greeting: "ሰላም፣ እኔ Kutkut ነኝ፣ የሰነድ ረዳትዎ",
+    greeting: "ሰላም፣ እኔ Kuku ነኝ፣ የሰነድ ረዳትዎ",
   },
   ti: {
     code: "ti",
     label: "Tigrinya",
     nativeLabel: "ትግርኛ",
     placeholder: "ብዛዕባ ሰነዳትኩም ዝኾነ ነገር ሕተቱ…",
-    greeting: "ሰላም፡ ኣነ Kutkut እየ፡ ሓጋዚ ሰነዳትኩም",
+    greeting: "ሰላም፡ ኣነ Kuku እየ፡ ሓጋዚ ሰነዳትኩም",
   },
 };
 

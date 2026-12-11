@@ -9,7 +9,7 @@ const inter = Inter({
   subsets: ["latin", "latin-ext"],
 });
 
-// Rounded display face for the "kutkut" wordmark
+// Rounded display face for the "kuku" wordmark
 const brand = Fredoka({
   variable: "--font-fredoka",
   subsets: ["latin"],
@@ -23,7 +23,7 @@ const ethiopic = Noto_Sans_Ethiopic({
 });
 
 export const metadata: Metadata = {
-  title: "Kutkut · Ask your documents anything",
+  title: "Kuku · Ask your documents anything",
   description:
     "Upload a document and ask questions in Afaan Oromoo, Amharic, Tigrinya or English. Get answers with the source passages shown.",
 };

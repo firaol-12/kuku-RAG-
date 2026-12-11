@@ -3,7 +3,7 @@
 import { ArrowRightLeft, FileSearch, FileText, Languages, ListChecks } from "lucide-react";
 import { useRef } from "react";
 import { LANGUAGES, LANGUAGE_ORDER, SUGGESTION_PROMPTS, type SuggestionKind } from "@/lib/i18n";
-import { useKutkut } from "@/lib/store";
+import { useKuku } from "@/lib/store";
 import { Composer, type ComposerHandle } from "./composer";
 
 const SUGGESTIONS: { kind: SuggestionKind; title: string; text: string; icon: typeof FileText }[] = [
@@ -14,7 +14,7 @@ const SUGGESTIONS: { kind: SuggestionKind; title: string; text: string; icon: ty
 ];
 
 export function EmptyState() {
-  const { state } = useKutkut();
+  const { state } = useKuku();
   const composer = useRef<ComposerHandle>(null);
   const lang = LANGUAGES[state.language];
 
