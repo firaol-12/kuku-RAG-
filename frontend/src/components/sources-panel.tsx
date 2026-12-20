@@ -90,7 +90,7 @@ export function SourcesPanel() {
                       <FileText className="size-3.5 shrink-0 text-subtle" />
                       <span className="truncate">{s.documentName}</span>
                     </span>
-                    <span className="text-[11px] text-subtle">Page {s.page}</span>
+                    {s.page && <span className="text-[11px] text-subtle">Page {s.page}</span>}
                   </span>
                   <span
                     className="ml-auto shrink-0 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"

@@ -27,7 +27,8 @@ export interface SourcePassage {
   id: string;
   documentId: string;
   documentName: string;
-  page: number;
+  /** Only PDFs have page numbers */
+  page?: number;
   text: string;
   /** Substring of `text` to highlight as the matched span */
   highlight?: string;

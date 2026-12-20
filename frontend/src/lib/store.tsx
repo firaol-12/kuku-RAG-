@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import * as api from "./api";
 import { SAMPLE_CHATS, SAMPLE_DOCUMENTS } from "./mock-data";
 import type { Chat, DocumentFile, LanguageCode, Message, Notice, SourcePassage } from "./types";
@@ -22,6 +22,7 @@ interface State {
 }
 
 type Action =
+  | { type: "doc/load"; docs: DocumentFile[] }
   | { type: "doc/add"; doc: DocumentFile }
   | { type: "doc/update"; id: string; patch: Partial<DocumentFile> }
   | { type: "doc/remove"; id: string }
@@ -40,13 +41,14 @@ type Action =
   | { type: "notice/push"; notice: Notice }
   | { type: "notice/dismiss"; id: string };
 
+// The mock starts with demo data; the real backend starts empty and loads saved documents.
 const initialState: State = {
-  documents: SAMPLE_DOCUMENTS,
-  chats: SAMPLE_CHATS,
+  documents: api.USING_MOCK ? SAMPLE_DOCUMENTS : [],
+  chats: api.USING_MOCK ? SAMPLE_CHATS : [],
   activeChatId: null,
-  scope: [SAMPLE_DOCUMENTS[0].id],
+  scope: api.USING_MOCK ? [SAMPLE_DOCUMENTS[0].id] : [],
   language: "om",
-  questionsUsed: 8,
+  questionsUsed: api.USING_MOCK ? 8 : 0,
   openSources: null,
   notices: [],
 };
@@ -57,6 +59,12 @@ function mapChat(state: State, chatId: string, fn: (c: Chat) => Chat): State {
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
+    case "doc/load": {
+      // Keep uploads that started before the list arrived; default the scope to every ready document.
+      const local = state.documents.filter((d) => !action.docs.some((s) => s.id === d.id));
+      const scope = state.scope.length ? state.scope : action.docs.filter((d) => d.status === "ready").map((d) => d.id);
+      return { ...state, documents: [...local, ...action.docs], scope };
+    }
     case "doc/add":
       return { ...state, documents: [action.doc, ...state.documents] };
     case "doc/update": {
@@ -140,6 +148,48 @@ function useKukuStore() {
     setTimeout(() => dispatch({ type: "notice/dismiss", id }), 4500);
   }, []);
 
+  const trackIndexing = useCallback(
+    async (localId: string, serverId: string, name: string) => {
+      try {
+        const { pages } = await api.waitForIndexing(serverId);
+        dispatch({ type: "doc/update", id: localId, patch: { status: "ready", id: serverId, pages } });
+        notify("success", `${name} is ready. Ask away.`);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Indexing failed";
+        // Switch to the server id so "Remove" deletes the failed row on the server too.
+        dispatch({ type: "doc/update", id: localId, patch: { status: "error", error: message, id: serverId } });
+        notify("error", `${name}: ${message}`);
+      }
+    },
+    [notify],
+  );
+
+  // Load saved documents once, and resume watching any that are still being indexed.
+  const loadedRef = useRef(false);
+  useEffect(() => {
+    if (api.USING_MOCK || loadedRef.current) return;
+    loadedRef.current = true; // React dev mode runs effects twice
+    api
+      .listDocuments()
+      .then((docs) => {
+        dispatch({ type: "doc/load", docs });
+        for (const d of docs) if (d.status === "processing") trackIndexing(d.id, d.id, d.name);
+      })
+      .catch((err) => notify("error", err instanceof Error ? err.message : "Could not load documents"));
+  }, [notify, trackIndexing]);
+
+  const removeDocument = useCallback(
+    async (id: string) => {
+      dispatch({ type: "doc/remove", id });
+      try {
+        await api.deleteDocument(id);
+      } catch (err) {
+        notify("error", err instanceof Error ? err.message : "Could not remove document");
+      }
+    },
+    [notify],
+  );
+
   const uploadFiles = useCallback(
     async (files: FileList | File[]) => {
       for (const file of Array.from(files)) {
@@ -154,22 +204,23 @@ function useKukuStore() {
           doc: { id: tempId, name: file.name, sizeBytes: file.size, status: "uploading", progress: 0 },
         });
         dispatch({ type: "scope/toggle", id: tempId });
+        let serverId: string;
         try {
           const { id, pages } = await api.uploadDocument(file, (progress) =>
             dispatch({ type: "doc/update", id: tempId, patch: { progress } }),
           );
+          serverId = id;
           dispatch({ type: "doc/update", id: tempId, patch: { status: "processing", progress: 100, pages } });
-          await api.waitForIndexing();
-          dispatch({ type: "doc/update", id: tempId, patch: { status: "ready", id } });
-          notify("success", `${file.name} is ready. Ask away.`);
         } catch (err) {
           const message = err instanceof Error ? err.message : "Upload failed";
           dispatch({ type: "doc/update", id: tempId, patch: { status: "error", error: message } });
           notify("error", `${file.name}: ${message}`);
+          continue;
         }
+        await trackIndexing(tempId, serverId, file.name);
       }
     },
-    [notify],
+    [notify, trackIndexing],
   );
 
   const sendQuestion = useCallback(
@@ -258,6 +309,7 @@ function useKukuStore() {
     questionsLeft: DAILY_LIMIT - state.questionsUsed,
     dailyLimit: DAILY_LIMIT,
     uploadFiles,
+    removeDocument,
     sendQuestion,
     stop,
     notify,

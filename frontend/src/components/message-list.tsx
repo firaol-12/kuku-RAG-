@@ -144,7 +144,7 @@ function AssistantMessage({ message, question }: { message: Message; question?: 
                       </span>
                       <FileText className="size-3 shrink-0" />
                       <span className="truncate">{s.documentName}</span>
-                      <span className="ml-auto shrink-0 font-medium text-fg/70">p. {s.page}</span>
+                      {s.page && <span className="ml-auto shrink-0 font-medium text-fg/70">p. {s.page}</span>}
                     </span>
                     <span className="line-clamp-2 text-xs leading-relaxed text-fg/75">{truncate(s.text, 110)}</span>
                   </button>

@@ -35,7 +35,7 @@ export function AnswerText({
             key={k}
             type="button"
             onClick={() => onCite(source.id)}
-            title={`${source.documentName}, page ${source.page}`}
+            title={source.page ? `${source.documentName}, page ${source.page}` : source.documentName}
             className="mx-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-md leading-none bg-brand-500/15 px-1 align-middle text-[10px] font-bold text-brand-700 transition hover:bg-brand-500 hover:text-white dark:text-brand-200"
           >
             {cite[1]}

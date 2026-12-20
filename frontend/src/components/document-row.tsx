@@ -6,7 +6,7 @@ import type { DocumentFile } from "@/lib/types";
 import { cn, fileExtension, formatBytes } from "@/lib/utils";
 
 export function DocumentRow({ doc, detailed }: { doc: DocumentFile; detailed?: boolean }) {
-  const { state, dispatch } = useKuku();
+  const { state, dispatch, removeDocument } = useKuku();
   const selected = state.scope.includes(doc.id);
   const ready = doc.status === "ready";
 
@@ -78,7 +78,7 @@ export function DocumentRow({ doc, detailed }: { doc: DocumentFile; detailed?: b
       {doc.status !== "uploading" && doc.status !== "processing" && (
         <button
           type="button"
-          onClick={() => dispatch({ type: "doc/remove", id: doc.id })}
+          onClick={() => removeDocument(doc.id)}
           aria-label={`Remove ${doc.name}`}
           title="Remove"
           className="relative grid size-7 place-items-center rounded-lg text-subtle opacity-0 transition hover:bg-surface hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10"
