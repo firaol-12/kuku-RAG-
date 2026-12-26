@@ -15,6 +15,7 @@ and shows the exact passages it used.
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06b6d4?logo=tailwindcss&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_+_pgvector-4169e1?logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000?logo=vercel&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8?logo=pwa&logoColor=white)
 
 </div>
 
@@ -64,6 +65,22 @@ passages under the answer.
 - 📚 Search one document or several at once.
 - 🌗 **Dark and light** themes.
 - 💬 Chat history saved in your browser.
+- 📲 **Installable app (PWA)** on phones and computers, with an install banner and an offline page.
+
+## Install as an app
+
+Kuku is a Progressive Web App, so you can add it to your home screen or desktop and open it in its own
+window, without the browser bar.
+
+About 3 seconds after the page loads, an **Install Kuku** banner appears at the bottom of the screen:
+
+| Device | How to install |
+| --- | --- |
+| Android, Chrome, Edge (desktop) | Tap **Install** in the banner. |
+| iPhone and iPad (Safari) | Tap the **Share** button, then **Add to Home Screen**. The banner shows these steps. |
+
+Closing the banner with **✕** hides it for 14 days. It never appears once the app is installed.
+Installing needs HTTPS, which Vercel provides (it also works on `localhost`).
 
 ## How it works
 
@@ -96,6 +113,7 @@ end at real sentence boundaries.
 | Database | PostgreSQL with **pgvector** (Neon in production) |
 | AI | **OpenRouter**: `baai/bge-m3` for embeddings, `google/gemini-3.8-flash` for answers |
 | Documents | `unpdf` (PDF), `mammoth` (DOCX), LangChain text splitter |
+| App install | Web app manifest (`src/app/manifest.ts`) and a small service worker (`public/sw.js`) |
 | Hosting | Vercel |
 
 ## Getting started
@@ -131,7 +149,7 @@ Without `NEXT_PUBLIC_API_URL`, the UI runs on in-browser demo data, with no data
 
 ### Deploying to Vercel
 
-1. Import the GitHub repo on Vercel and set **Root Directory** to `frontend`.
+1. Import the GitHub repo on Vercel. Leave **Root Directory** empty, because the app is at the top of the repo.
 2. Add the environment variables above. Use Neon's **pooled** connection string for `DATABASE_URL`, without quotes.
 3. Run `npm run db:setup` once against the Neon database, then deploy.
 
@@ -151,14 +169,20 @@ Without `NEXT_PUBLIC_API_URL`, the UI runs on in-browser demo data, with no data
 
 ```
 src/
-├── app/api/        route handlers (documents, ask)
-├── components/     UI: sidebar, composer, messages, sources panel
+├── app/
+│   ├── api/          route handlers (documents, ask)
+│   └── manifest.ts   PWA manifest: app name, colors, icons
+├── components/       UI: sidebar, composer, messages, sources panel, install banner
 └── lib/
-    ├── server/     text extraction, chunking, OpenRouter, database, retrieval, prompt
-    ├── store.tsx   app state: documents, chats, upload and ask flows
-    ├── api.ts      browser data layer (real backend or demo data)
-    └── i18n.ts     language names, placeholders, greetings
-db/schema.sql       database schema
+    ├── server/       text extraction, chunking, OpenRouter, database, retrieval, prompt
+    ├── store.tsx     app state: documents, chats, upload and ask flows
+    ├── api.ts        browser data layer (real backend or demo data)
+    └── i18n.ts       language names, placeholders, greetings
+public/
+├── sw.js             service worker (shows offline.html when there is no connection)
+├── offline.html      offline page
+└── icons/            app icons (192 and 512 px, normal and maskable)
+db/schema.sql         database schema
 scripts/db-setup.mjs
 ```
 
@@ -169,3 +193,5 @@ scripts/db-setup.mjs
 - Scanned PDFs (images of text) aren't supported, because there is no OCR yet.
 - Each question is answered on its own. Earlier messages in the chat aren't sent to the model.
 - On Vercel, uploads are limited to about 4.5 MB per file.
+- The installed app still needs an internet connection. Without one, it shows an offline page.
+- The install banner text is in English only.
