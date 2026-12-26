@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Inter, Noto_Sans_Ethiopic } from "next/font/google";
+import { InstallPrompt } from "@/components/install-prompt";
 import { sidebarInitScript } from "@/lib/sidebar-init";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -26,6 +27,9 @@ export const metadata: Metadata = {
   title: "Kuku · Ask your documents anything",
   description:
     "Upload a document and ask questions in Afaan Oromoo, Amharic, Tigrinya or English. Get answers with the source passages shown.",
+  applicationName: "Kuku",
+  // Lets iOS open the home-screen app full screen, like the manifest's "standalone" does elsewhere.
+  appleWebApp: { capable: true, title: "Kuku", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
@@ -47,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Thinking animation: fetch early so it appears instantly on the first question */}
         <link rel="preload" as="image" href="/brand/chicken-thinking.webp" type="image/webp" />
       </head>
-      <body className="h-full font-sans">{children}</body>
+      <body className="h-full font-sans">
+        {children}
+        <InstallPrompt />
+      </body>
     </html>
   );
 }
