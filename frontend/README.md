@@ -1,87 +1,171 @@
+<div align="center">
+
+<img src="public/brand/kuku-chicken.png" alt="Kuku logo" width="96" />
+
 # Kuku
 
-Next.js 16 (App Router) + Tailwind CSS v4 + TypeScript app for multilingual RAG.
-Users upload documents, ask questions in Afaan Oromoo, Amharic, Tigrinya or English,
-and get answers with the source passages shown.
+**Ask your documents anything, in Afaan Oromoo, Amharic, Tigrinya or English.**
 
-The backend lives in the same app (`src/app/api`): PostgreSQL + pgvector for storage and
-search, LangChain's text splitter for chunking, and OpenRouter for embeddings and answers.
+Upload a PDF, Word file or text file and chat with it. Every answer comes only from your files,
+and shows the exact passages it used.
 
-## Setup
+![Next.js](https://img.shields.io/badge/Next.js_16-000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06b6d4?logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_+_pgvector-4169e1?logo=postgresql&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deploy-Vercel-000?logo=vercel&logoColor=white)
+
+</div>
+
+---
+
+## What it does
+
+Kuku is a document chatbot built with retrieval-augmented generation (RAG). You upload your own
+documents, ask a question in your language, and Kuku:
+
+- **Finds** the parts of your documents that answer the question.
+- **Answers** in the language you chose, using only those parts.
+- **Cites** each claim with a numbered source, so you can open the original passage and check it.
+
+It supports four languages: **Afaan Oromoo, Amharic (አማርኛ), Tigrinya (ትግርኛ) and English**.
+You can ask in one language about a document written in another.
+
+## Screenshots
+
+### Home page
+
+The start screen. Pick the documents to search on the left, choose a language, and type a question.
+The interface comes in a dark theme and a light theme, switched with the button at the bottom of the sidebar.
+
+| Dark theme | Light theme |
+| :---: | :---: |
+| ![Kuku home page, dark theme](docs/screenshots/home-dark.png) | ![Kuku home page, light theme](docs/screenshots/home-light.png) |
+
+### Chatting in four languages
+
+The same English document (a short text about the Ethiopian coffee ceremony) asked about in each language.
+Kuku answers in the chosen language, marks each fact with a source number like `1`, and lists the source
+passages under the answer.
+
+| English | Amharic (አማርኛ) |
+| :---: | :---: |
+| ![Chat in English](docs/screenshots/chat-en.png) | ![Chat in Amharic](docs/screenshots/chat-am.png) |
+| **Afaan Oromoo** | **Tigrinya (ትግርኛ)** |
+| ![Chat in Afaan Oromoo](docs/screenshots/chat-om.png) | ![Chat in Tigrinya](docs/screenshots/chat-ti.png) |
+
+## Features
+
+- 📄 Upload **PDF, DOCX, TXT and MD** files (up to 25 MB; about 4.5 MB on Vercel).
+- 🌍 Ask and get answers in **4 languages**.
+- 🔎 Answers with **numbered citations** and a panel showing the source passages.
+- ⚡ Answers **stream in** word by word.
+- 📚 Search one document or several at once.
+- 🌗 **Dark and light** themes.
+- 💬 Chat history saved in your browser.
+
+## How it works
+
+```
+ Upload                     Index (in the background)                         Ask
+┌────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌───────────────────────┐
+│  file  │──▶│ extract text │──▶│ split into   │──▶│ embed chunks │──▶│ question → embed →    │
+│        │   │ page by page │   │ ~1,000-char  │   │ and store in │   │ find 5 closest chunks │
+└────────┘   └──────────────┘   │ chunks       │   │ pgvector     │   │ → LLM writes answer   │
+                                └──────────────┘   └──────────────┘   │ with [n] citations    │
+                                                                      └───────────────────────┘
+```
+
+1. **Upload.** `POST /api/documents` saves the file's record with status `processing` and returns at once.
+2. **Index.** After the response is sent, the server extracts the text (`unpdf` for PDF, `mammoth` for DOCX),
+   splits it into ~1,000-character chunks with 150 characters of overlap, turns each chunk into a vector
+   with `baai/bge-m3`, and stores it in PostgreSQL. The document then becomes `ready`.
+3. **Ask.** `POST /api/ask` turns the question into a vector, finds the 5 closest chunks in the selected
+   documents, and streams the model's answer back with `[n]` citations.
+
+The chunker also splits on Ethiopic punctuation (`።` `፧` `፤` `፦` `፣`), so Amharic and Tigrinya chunks
+end at real sentence boundaries.
+
+## Built with
+
+| Part | Tools |
+| --- | --- |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, lucide-react |
+| Backend | Next.js route handlers in `src/app/api` (same app, no separate server) |
+| Database | PostgreSQL with **pgvector** (Neon in production) |
+| AI | **OpenRouter**: `baai/bge-m3` for embeddings, `google/gemini-3.8-flash` for answers |
+| Documents | `unpdf` (PDF), `mammoth` (DOCX), LangChain text splitter |
+| Hosting | Vercel |
+
+## Getting started
+
+**Requirements:** Node.js 20+, a PostgreSQL database with pgvector (local or [Neon](https://neon.tech)),
+and an [OpenRouter API key](https://openrouter.ai/keys).
 
 ```bash
 npm install
-cp .env.example .env.local      # then add OPENROUTER_API_KEY
+cp .env.example .env.local   # then fill in DATABASE_URL and OPENROUTER_API_KEY
+npm run db:setup             # creates the tables; safe to run again
+npm run dev                  # http://localhost:3000
 ```
 
-### Database setup (once)
-
-pgvector must be enabled by a superuser the first time:
+For a local PostgreSQL, enable pgvector once as a superuser:
 
 ```bash
 sudo -u postgres createdb -O "$USER" kuku
 sudo -u postgres psql -d kuku -c "CREATE EXTENSION IF NOT EXISTS vector"
-npm run db:setup                # creates the tables; safe to re-run
 ```
 
-### Run
+Without `NEXT_PUBLIC_API_URL`, the UI runs on in-browser demo data, with no database needed.
 
-```bash
-npm run dev                     # http://localhost:3000
-```
+### Environment variables
 
-Without `NEXT_PUBLIC_API_URL`, the UI runs on an in-browser mock (`src/lib/api.ts`) with demo data.
+| Variable | Required | Default |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | yes (`/api`) | unset = demo mode |
+| `DATABASE_URL` | yes | |
+| `OPENROUTER_API_KEY` | yes | |
+| `OPENROUTER_CHAT_MODEL` | no | `google/gemini-3.8-flash` |
+| `OPENROUTER_EMBEDDING_MODEL` | no | `baai/bge-m3` (must output 1024 dimensions) |
 
-## How it works
+### Deploying to Vercel
 
-1. **Upload** `POST /api/documents` stores a `documents` row with status `processing` and returns at once.
-2. **Index** (in `after()`, once the response is sent): extract text (`unpdf` for PDF, page by page;
-   `mammoth` for DOCX; plain read for TXT/MD) → split into ~1,000-character chunks with 150 characters
-   of overlap → embed with `baai/bge-m3` (1024 dimensions) → insert into `chunks`. The row becomes
-   `ready` or `error`. The browser polls `GET /api/documents/:id`.
-3. **Ask** `POST /api/ask` embeds the question, takes the 5 nearest chunks (cosine, HNSW index) from the
-   selected documents, and streams the model's answer as Server-Sent Events with `[n]` citations.
-
-Chunking (`src/lib/server/chunk.ts`) splits on paragraphs, lines, then sentence ends, including the
-Ethiopic marks `።` `፧` `፤` `፦` `፣`, so Amharic and Tigrinya chunks end at real sentences.
+1. Import the GitHub repo on Vercel and set **Root Directory** to `frontend`.
+2. Add the environment variables above. Use Neon's **pooled** connection string for `DATABASE_URL`, without quotes.
+3. Run `npm run db:setup` once against the Neon database, then deploy.
 
 ## API
 
-| Method | Path                  | Body                                  | Response                                        |
-| ------ | --------------------- | ------------------------------------- | ----------------------------------------------- |
-| GET    | `/api/documents`      |                                       | `DocumentFile[]`                                |
-| POST   | `/api/documents`      | multipart `file` (PDF/DOCX/TXT/MD, ≤25 MB) | `DocumentFile` (status `processing`)       |
-| GET    | `/api/documents/:id`  |                                       | `DocumentFile`                                  |
-| DELETE | `/api/documents/:id`  |                                       | `204` (chunks are deleted too)                  |
-| POST   | `/api/ask`            | `{ question, language, documentIds }` | `text/event-stream` of `sources`, `text`, `done` or `error` events |
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| GET | `/api/documents` | | `DocumentFile[]` |
+| POST | `/api/documents` | multipart `file` | `DocumentFile` (status `processing`) |
+| GET | `/api/documents/:id` | | `DocumentFile` |
+| DELETE | `/api/documents/:id` | | `204` (its chunks are deleted too) |
+| POST | `/api/ask` | `{ question, language, documentIds }` | event stream of `sources`, `text`, `done` or `error` |
 
-`language` is one of `en`, `om`, `am`, `ti`. See `src/lib/types.ts` for `DocumentFile` and `SourcePassage`.
+`language` is one of `en`, `om`, `am`, `ti`. Types live in `src/lib/types.ts`.
 
-## Environment
+## Project structure
 
-| Variable                     | Required | Default                    |
-| ---------------------------- | -------- | -------------------------- |
-| `NEXT_PUBLIC_API_URL`        | yes (`/api`) | unset = mock mode      |
-| `DATABASE_URL`               | yes      |                            |
-| `OPENROUTER_API_KEY`         | yes      |                            |
-| `OPENROUTER_CHAT_MODEL`      | no       | `google/gemini-3.8-flash`  |
-| `OPENROUTER_EMBEDDING_MODEL` | no       | `baai/bge-m3` (must output 1024 dims) |
+```
+src/
+├── app/api/        route handlers (documents, ask)
+├── components/     UI: sidebar, composer, messages, sources panel
+└── lib/
+    ├── server/     text extraction, chunking, OpenRouter, database, retrieval, prompt
+    ├── store.tsx   app state: documents, chats, upload and ask flows
+    ├── api.ts      browser data layer (real backend or demo data)
+    └── i18n.ts     language names, placeholders, greetings
+db/schema.sql       database schema
+scripts/db-setup.mjs
+```
 
-## Limits to know
+## Current limits
 
-- No user accounts: every visitor sees every document. Chats are kept in the browser only.
-- The daily question limit is counted in the browser, not enforced by the server.
-- Indexing runs in the web server process. If it restarts mid-way, the document is marked as failed
-  after 15 minutes and must be uploaded again.
-- Scanned PDFs (images only) have no text and are rejected; OCR is not implemented.
-- Each question is answered on its own; earlier messages in the chat are not sent to the model.
-
-## Where things live
-
-- `src/app/api/`: route handlers
-- `src/lib/server/`: extraction, chunking, OpenRouter client, database, retrieval and prompt
-- `db/schema.sql`, `scripts/db-setup.mjs`: database schema and setup
-- `src/lib/store.tsx`: app state (documents, chats, upload and ask flows)
-- `src/lib/api.ts`: browser data layer (real backend or mock)
-- `src/lib/i18n.ts`: language names, placeholders, greetings, suggestion prompts
-- `src/components/`: UI (sidebar, composer, messages, sources panel)
+- There are no user accounts yet, so every visitor sees every uploaded document.
+- Chats and the daily limit of 20 questions are stored in the browser only.
+- Scanned PDFs (images of text) aren't supported, because there is no OCR yet.
+- Each question is answered on its own. Earlier messages in the chat aren't sent to the model.
+- On Vercel, uploads are limited to about 4.5 MB per file.
