@@ -105,7 +105,7 @@ and an [OpenRouter API key](https://openrouter.ai/keys).
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in DATABASE_URL and OPENROUTER_API_KEY
+touch .env.local             # add the variables from the table below
 npm run db:setup             # creates the tables; safe to run again
 npm run dev                  # http://localhost:3000
 ```
